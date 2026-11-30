@@ -80,6 +80,15 @@ https://github.com/roomhair/teammaker-game/actions を開き、「I understand m
 
 ---
 
+## 3-0. TestFlight の前に：App Store Connect に「アプリの枠」を作る
+TestFlight にビルドを上げるには、先にアプリの枠（Bundle ID とアプリ）が必要です。**枠を作るだけでは、審査には出ません**（提出ボタンを押さない限り、審査は始まりません）。
+**Apple Developer の承認が済んでいること**が前提です（承認待ちのあいだは、ここから先に進めません）。
+
+1. https://developer.apple.com/account/resources/identifiers/list →「+」→「App IDs」→「App」→ Description：`野球チームメーカー`、Bundle ID（**Explicit**）：**`com.roomhaird.baseballteammaker`**。他は触らずに「Continue」→「Register」。
+   * ※Bundle ID は、あとから変えられません。
+2. https://appstoreconnect.apple.com/apps →「+」→「新規 App」。
+   * プラットフォーム：iOS ／ 名前：`野球チームメーカー`（使えなければ `野球チームメーカー – 編成シミュレーション` のように足す）／ 主言語：日本語 ／ Bundle ID：上で作ったもの ／ SKU：`teammaker-ios` ／ ユーザーアクセス：フルアクセス
+
 ## 3. 確認用のビルド（TestFlight）
 1. https://github.com/roomhair/teammaker-game/actions を開く。
 2. 左の「**iOS compile check**」→「Run workflow」→ ブランチ `main` → 緑のボタン。署名なしでコンパイルできるかだけを確かめます（Apple のアカウントも AdMob の Secrets も不要。要るのは `WEB_REPO_TOKEN` だけ）。**これが先です。** 失敗したら、ログを私に見せてください（私は GitHub Actions のログを読めます）。
@@ -93,13 +102,10 @@ https://github.com/roomhair/teammaker-game/actions を開き、「I understand m
 
 ---
 
-## 4. App Store Connect：アプリを登録する
-**強奪高校野球が審査に通ってから**で構いません（先に作っておいても、提出しなければ審査は始まりません）。
+## 4. App Store Connect：掲載情報を入れて、審査に出す
+**ここから先は、強奪高校野球が審査に通ってから**にしてください（3-0 の「枠」は先に作ってかまいません）。
 
-1. https://developer.apple.com/account/resources/identifiers/list →「+」→「App IDs」→「App」→ Description：`野球チームメーカー`、Bundle ID（Explicit）：**`com.roomhaird.baseballteammaker`**。他は触らずに「Continue」→「Register」。
-   * ※Bundle ID は、あとから変えられません。変えたいときは、この手順の前に私に言ってください。
-2. https://appstoreconnect.apple.com/apps →「+」→「新規 App」。
-   * プラットフォーム：iOS ／ 名前：`野球チームメーカー`（App Store で同名のアプリがあって使えなければ、`野球チームメーカー – 編成シミュレーション` のように足す）／ 主言語：日本語 ／ Bundle ID：上で作ったもの ／ SKU：`teammaker-ios`（なんでもよい）／ ユーザーアクセス：フルアクセス
+（Bundle ID とアプリの作成は、3-0 で済んでいます）
 3. 「App Store」タブに、`APP-STORE-LISTING.md` の内容を貼る（名前・サブタイトル・説明・キーワード・サポート URL・プライバシーポリシー URL・マーケティング URL）。
 4. 「App のプライバシー」と「年齢制限」に回答する。**Google の「Apple のデータ開示」のページ（AdMob のヘルプ）と照合してください**（私は公式ページに接続できず、照合できていません）。
 5. スクリーンショットを上げる。実機（TestFlight）で撮ったものを推奨（1320×2868 など、画面に出る規格に合わせる）。
