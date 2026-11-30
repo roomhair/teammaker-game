@@ -35,6 +35,12 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 60
     steps:
+      - name: ブラウザ版を取ってくるためのトークンがあるか確かめる
+        env:
+          T: ${{ secrets.WEB_REPO_TOKEN }}
+        run: |
+          [ -n "$T" ] || { echo "::error::Secrets に WEB_REPO_TOKEN がありません（baseball-statsquiz を読むための、読み取り専用の個人用トークン。docs/ios/USER-TASKS.md の 1-a）"; exit 1; }
+
       - uses: actions/checkout@v4
 
       # ブラウザ版（野球チームメーカー本体）は別のリポジトリ。ここでは読むだけで、書き換えない
@@ -44,6 +50,8 @@ jobs:
           repository: roomhair/baseball-statsquiz
           ref: ${{ inputs.web_ref || 'main' }}
           path: _web
+          # baseball-statsquiz は非公開リポジトリ。読み取りだけの個人用トークンで取ってくる（Secrets の WEB_REPO_TOKEN）
+          token: ${{ secrets.WEB_REPO_TOKEN }}
 
       - uses: maxim-lobanov/setup-xcode@v1
         with:

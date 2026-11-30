@@ -25,7 +25,7 @@ Apple Developer への加入・Team ID・App Store Connect の API キーは、�
 
 push できたら、次の設定をしてください。
 
-### 1-a. Secrets（7個）を登録する
+### 1-a. Secrets（8個）を登録する
 https://github.com/roomhair/teammaker-game/settings/secrets/actions を開く（Settings → Secrets and variables → Actions）。
 「New repository secret」を押して、名前と値を1つずつ入れて「Add secret」。**値をチャットに貼らないでください**（貼るのは、この画面だけ）。
 
@@ -35,12 +35,27 @@ https://github.com/roomhair/teammaker-game/settings/secrets/actions を開く（
 | `ASC_KEY_ID` | API キーの Key ID | 強奪高校野球と同じ。https://appstoreconnect.apple.com/access/integrations/api |
 | `ASC_ISSUER_ID` | Issuer ID | 同じ画面の上のほう |
 | `ASC_KEY_P8` | `.p8` ファイルの中身（`-----BEGIN PRIVATE KEY-----` から `-----END PRIVATE KEY-----` まで全部） | 強奪高校野球のときにダウンロードして取ってあるファイル（.p8 は再ダウンロードできません） |
+| `WEB_REPO_TOKEN` | **読み取り専用**の個人用トークン | 下の 1-a-2 で作る |
 | `ADMOB_APP_ID` | AdMob のアプリ ID（`ca-app-pub-…~…`） | 下の 2 で作る |
 | `ADMOB_BANNER_ID` | バナーの広告ユニット ID（`ca-app-pub-…/…`） | 下の 2 で作る |
 | `ADMOB_INTERSTITIAL_ID` | インタースティシャルの広告ユニット ID | 下の 2 で作る |
 
 * API キーのアクセス権は **「Admin」** にしてください（「App 管理」だと、ビルド時の自動署名で証明書を作れず失敗することがあります）。強奪高校野球と同じキーなら、すでにそうなっているはずです。
 * `.p8` の中身は、テキストエディタで開いて全部コピーします（改行もそのまま）。
+
+### 1-a-2. トークンの作り方（`WEB_REPO_TOKEN`）
+`baseball-statsquiz` は**非公開リポジトリ**なので、ビルドの自動実行（GitHub Actions）が、そのままでは `team/` を読めません。**読み取りだけ**できるトークンを1つ作って、Secrets に入れます。
+
+1. https://github.com/settings/personal-access-tokens/new を開く（右上のアイコン → Settings → 一番下の Developer settings → Personal access tokens → Fine-grained tokens → Generate new token）。
+2. 入力：
+   * **Token name**：`teammaker-game-web-read`
+   * **Expiration**：1年（期限が切れるとビルドが「Repository not found」で失敗するので、カレンダーに入れておく）
+   * **Resource owner**：`roomhair`
+   * **Repository access**：**Only select repositories** → `roomhair/baseball-statsquiz` **だけ**を選ぶ
+   * **Permissions** → Repository permissions → **Contents** を **Read-only** に（Metadata は自動で Read-only になる。**ほかは触らない**）
+3. 「Generate token」→ 表示される文字列（`github_pat_…`）をコピー（**この画面を閉じると二度と見られません**）。
+4. https://github.com/roomhair/teammaker-game/settings/secrets/actions → New repository secret → Name：`WEB_REPO_TOKEN`、Secret：コピーした文字列 → Add secret。
+5. **トークンをチャットに貼らないでください。**
 
 ### 1-b. Actions を有効にする
 https://github.com/roomhair/teammaker-game/actions を開き、「I understand my workflows, go ahead and enable them」のような表示が出ていれば、それを押す。
@@ -67,7 +82,7 @@ https://github.com/roomhair/teammaker-game/actions を開き、「I understand m
 
 ## 3. 確認用のビルド（TestFlight）
 1. https://github.com/roomhair/teammaker-game/actions を開く。
-2. 左の「**iOS compile check**」→「Run workflow」→ ブランチ `main` → 緑のボタン。署名なしでコンパイルできるかだけを確かめます（Apple のアカウントは要りません）。**これが先です。** 失敗したら、ログを私に見せてください。
+2. 左の「**iOS compile check**」→「Run workflow」→ ブランチ `main` → 緑のボタン。署名なしでコンパイルできるかだけを確かめます（Apple のアカウントも AdMob の Secrets も不要。要るのは `WEB_REPO_TOKEN` だけ）。**これが先です。** 失敗したら、ログを私に見せてください（私は GitHub Actions のログを読めます）。
 3. 次に、左の「**iOS TestFlight**」→「Run workflow」。
    * `production`：**オフ**のまま（テスト広告）
    * `web_ref`：空欄（main の最新のブラウザ版を使う）

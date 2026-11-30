@@ -37,10 +37,13 @@
 ### A-5. ブラウザ版への影響
 * ブラウザ版（`baseball-statsquiz`）には、**何も変更していない**（読み取り専用で取得しただけ。このリポジトリは別）。
 
+## A-6. GitHub Actions の最初の実行（2026-11-30）
+* push すると「iOS compile check」が自動で動いた。**失敗**：最初の手順（`baseball-statsquiz` の取得）で `Repository not found`。原因：`baseball-statsquiz` は非公開で、トークンが無かった。→ `WEB_REPO_TOKEN` を使う形に直した（あなたがトークンを登録するまで、このワークフローは失敗する）。**Xcode でのコンパイルまでは、まだ進んでいない。**
+
 ## B. 未実施（この環境ではできない。あなたの端末・アカウントが要る）
 | 項目 | 理由 | 次の手順 |
 |---|---|---|
-| iOS のコンパイル（Xcode） | Mac が無い。**リポジトリがまだ GitHub にない**ので、「iOS compile check」も、まだ1回も動かしていない | リポジトリを作って push → Actions の「iOS compile check」を実行（`USER-TASKS.md` の 3） |
+| iOS のコンパイル（Xcode） | Mac が無い。GitHub 上では1回動いたが、ブラウザ版の取得で止まった（A-6）。Xcode の手順には、まだ届いていない | リポジトリを作って push → Actions の「iOS compile check」を実行（`USER-TASKS.md` の 3） |
 | 署名・TestFlight へのアップロード（`ios-testflight.yml`） | Apple の認証情報が無い。**1回も実行していない。最初は失敗する可能性がある** | 実行して、失敗したらログを私に |
 | 実機でのゲーム動作（タッチ・Safe Area・スクロール・拡大・中断復帰・メモリ・保存の保持） | 実機が無い | TestFlight で確認（下） |
 | 本物の AdMob の広告（表示・サイズ・位置・誤タップ・閉じたあとの復帰） | AdMob のアプリ・実機が無い | TestFlight（テスト広告） |
