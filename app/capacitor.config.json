@@ -1,0 +1,22 @@
+{
+  "appId": "com.roomhaird.baseballteammaker",
+  "appName": "野球チームメーカー",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#f4f2ec",
+    "limitsNavigationsToAppBoundDomains": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchAutoHide": true,
+      "backgroundColor": "#f4f2ec",
+      "showSpinner": false,
+      "launchShowDuration": 3000
+    },
+    "StatusBar": {
+      "style": "LIGHT",
+      "overlaysWebView": true
+    }
+  }
+}

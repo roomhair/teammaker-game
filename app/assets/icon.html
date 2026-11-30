@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8">
+<style>
+  html,body{margin:0;background:#17466e}
+  #icon{width:1024px;height:1024px;position:relative;overflow:hidden;
+    background:radial-gradient(ellipse at 30% 8%,#2f7aa0 0%,#17466e 48%,#0c2c4a 100%)}
+  /* 内野のダイヤモンド */
+  .dia{position:absolute;left:292px;top:150px;width:440px;height:440px;transform:rotate(45deg);
+    border:22px solid #f4f2ec;border-radius:30px;box-shadow:0 14px 40px rgba(0,0,0,.35)}
+  .dia::after{content:"";position:absolute;inset:84px;border:10px solid rgba(244,242,236,.45);border-radius:14px}
+  .ball{position:absolute;left:432px;top:290px;width:160px;height:160px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#fff 0%,#f1f3f7 60%,#d5dae3 100%);box-shadow:0 8px 20px rgba(0,0,0,.4)}
+  .ball::before,.ball::after{content:"";position:absolute;top:12%;bottom:12%;width:38%;border:6px dashed #d23b3b;border-radius:50%}
+  .ball::before{left:-14%;border-left-color:transparent;border-bottom-color:transparent;transform:rotate(-18deg)}
+  .ball::after{right:-14%;border-right-color:transparent;border-top-color:transparent;transform:rotate(-18deg)}
+  /* 9人ぶんの打順（丸が9つ） */
+  .order{position:absolute;left:0;right:0;top:830px;display:flex;justify-content:center;gap:26px}
+  .order i{display:block;width:50px;height:50px;border-radius:50%;background:#f4f2ec;opacity:.92}
+  .order i:nth-child(4){background:#e8b923;opacity:1}
+</style>
+<div id="icon"><div class="dia"></div><div class="ball"></div>
+<div class="order"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>

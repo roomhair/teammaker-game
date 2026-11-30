@@ -1,0 +1,26 @@
+/* ==================================================
+   野球チームメーカー iOSアプリ専用の見た目（ブラウザ版には読み込まれない）
+   ・ブラウザ版の CSS は、すでにノッチ・ホームバー（Safe Area）に対応している（env(safe-area-inset-*)）。
+     ここでは足りないところだけを足す。
+   ・広告バナーのぶんだけ、下に余白を取る（--ad-h は bridge.js が入れる）
+   ・ゲームとして不要な、拡大・引っ張り・長押しのメニューを止める
+   ================================================== */
+html.is-app, html.is-app body { overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
+html.is-app body {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none; user-select: none;
+  touch-action: manipulation;
+  padding-bottom: var(--ad-h, 0px);
+}
+html.is-app input, html.is-app textarea { -webkit-user-select: text; user-select: text; }
+/* 画面に固定した部品が、バナーに隠れないように */
+html.is-app .ng-skip { bottom: calc(env(safe-area-inset-bottom) + 22px + var(--ad-h, 0px)); }
+
+/* ライセンスの表示（全画面） */
+.app-licenses-box {
+  position: fixed; inset: 0; z-index: 200; overflow-y: auto;
+  padding: calc(env(safe-area-inset-top, 0px) + 16px) 16px calc(env(safe-area-inset-bottom, 0px) + 24px);
+  background: var(--c-bg, #fff); color: var(--c-text, #111);
+}
+.app-licenses-box h3 { margin: 0 0 10px; font-size: 16px; }
+.app-licenses { white-space: pre-wrap; word-break: break-word; font-size: 11px; line-height: 1.5; margin: 0 0 16px; -webkit-user-select: text; user-select: text; }
