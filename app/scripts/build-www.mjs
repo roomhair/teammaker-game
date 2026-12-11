@@ -77,10 +77,9 @@ copy(path.join(appDir, 'native', 'licenses', 'Archivo-OFL.txt'), path.join(out, 
     ['@capacitor-community/admob', path.join(nm, '@capacitor-community', 'admob', 'LICENSE')],
     ['webview-native-ui/engine', path.join(appDir, 'native', 'licenses', 'webview-native-ui-engine-LICENSE.txt')],
     ['Archivo (font)', path.join(appDir, 'native', 'licenses', 'Archivo-OFL.txt')],
-    // 新しいブラウザ版（team-ui.css）は daisyUI と Tailwind CSS で作った CSS。MIT は著作権表示を残すのが条件
+    // 新しいブラウザ版（team-ui.css）は Tabler の見た目に合わせて作った CSS。MIT は著作権表示を残すのが条件
     ...(fs.existsSync(path.join(src, 'css', 'team-ui.css')) ? [
-      ['daisyUI', path.join(appDir, 'native', 'licenses', 'daisyui-LICENSE.txt')],
-      ['Tailwind CSS', path.join(appDir, 'native', 'licenses', 'tailwindcss-LICENSE.txt')],
+      ['Tabler (design)', path.join(appDir, 'native', 'licenses', 'tabler-LICENSE.txt')],
     ] : []),
   ];
   const text = parts.map(([name, f]) => { must(fs.existsSync(f), 'ライセンス文が見つかりません: ' + f + '（npm ci を先に）'); return '■ ' + name + '\n\n' + fs.readFileSync(f, 'utf8').trim(); }).join('\n\n\n')
