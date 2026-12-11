@@ -49,7 +49,9 @@ walk(src, (p) => {
 });
 
 /* --- 共通ファイル（親フォルダにあるもの） --- */
-copy(path.join(web, 'js', 'theme.js'), path.join(out, 'shared', 'theme.js'));
+// 配色の切り替え。2026-12 以降のブラウザ版は room-theme.js（8色から選べる）、それ以前は theme.js（ライト／ダーク）
+const themeJs = fs.existsSync(path.join(web, 'js', 'room-theme.js')) ? 'room-theme.js' : 'theme.js';
+copy(path.join(web, 'js', themeJs), path.join(out, 'shared', themeJs));
 copy(path.join(web, 'fonts', 'archivo-var.woff2'), path.join(out, 'fonts', 'archivo-var.woff2'));
 copy(path.join(appDir, 'native', 'licenses', 'Archivo-OFL.txt'), path.join(out, 'fonts', 'Archivo-OFL.txt'));
 
@@ -75,6 +77,11 @@ copy(path.join(appDir, 'native', 'licenses', 'Archivo-OFL.txt'), path.join(out, 
     ['@capacitor-community/admob', path.join(nm, '@capacitor-community', 'admob', 'LICENSE')],
     ['webview-native-ui/engine', path.join(appDir, 'native', 'licenses', 'webview-native-ui-engine-LICENSE.txt')],
     ['Archivo (font)', path.join(appDir, 'native', 'licenses', 'Archivo-OFL.txt')],
+    // 新しいブラウザ版（team-ui.css）は daisyUI と Tailwind CSS で作った CSS。MIT は著作権表示を残すのが条件
+    ...(fs.existsSync(path.join(src, 'css', 'team-ui.css')) ? [
+      ['daisyUI', path.join(appDir, 'native', 'licenses', 'daisyui-LICENSE.txt')],
+      ['Tailwind CSS', path.join(appDir, 'native', 'licenses', 'tailwindcss-LICENSE.txt')],
+    ] : []),
   ];
   const text = parts.map(([name, f]) => { must(fs.existsSync(f), 'ライセンス文が見つかりません: ' + f + '（npm ci を先に）'); return '■ ' + name + '\n\n' + fs.readFileSync(f, 'utf8').trim(); }).join('\n\n\n')
     + '\n\n\n■ Google Mobile Ads SDK / User Messaging Platform\n\nGoogle の利用規約に基づいて使用しています。https://developers.google.com/terms';
@@ -102,11 +109,14 @@ if (process.env.HS_ADS_MODE === 'prod') {
 }
 
 /* --- CSS：フォントの置き場所が違うので直す --- */
+// ゲームの CSS は、新しいブラウザ版では team-ui.css（daisyUI 入り）、以前は style.css
+const cssName = fs.existsSync(path.join(src, 'css', 'team-ui.css')) ? 'team-ui.css' : 'style.css';
 {
-  const cssPath = path.join(out, 'css', 'style.css');
-  const from = "url('../../fonts/archivo-var.woff2')";
+  const cssPath = path.join(out, 'css', cssName);
+  // 圧縮した CSS（team-ui.css）では引用符が外れているので、どちらの書き方でも拾う
+  const from = /url\((['"]?)\.\.\/\.\.\/fonts\/archivo-var\.woff2\1\)/;
   const css = fs.readFileSync(cssPath, 'utf8');
-  must(css.includes(from), 'CSS のフォントの指定が見つかりません');
+  must(from.test(css), 'CSS のフォントの指定が見つかりません');
   fs.writeFileSync(cssPath, css.replace(from, "url('../fonts/archivo-var.woff2')"));
 }
 
@@ -130,8 +140,8 @@ html = html.replace(/\s*<aside id="ad-footer"[\s\S]*?<\/aside>/, '');
 html = html.replace(/\s*<p id="ad-disclosure"[\s\S]*?<\/p>/, '');
 replaceOnce('<script src="../js/ads.js?v=52f55ced"></script>', '', 'ads.js の読み込み');
 // 共通ファイルの置き場所
-html = html.replace(/<script src="\.\.\/js\/theme\.js[^"]*"><\/script>/, '<script src="shared/theme.js"></script>');
-must(html.includes('shared/theme.js'), 'theme.js の読み込みが見つかりません');
+html = html.replace(new RegExp('<script src="\\.\\./js/' + themeJs.replace('.', '\\.') + '[^"]*"([^>]*)></script>'), '<script src="shared/' + themeJs + '"$1></script>');
+must(html.includes('shared/' + themeJs), themeJs + ' の読み込みが見つかりません');
 // ← 部屋 のリンク
 html = html.replace(/\s*<a class="appbar__home" href="\.\.\/">[^<]*<\/a>/, '');
 // 部屋トップ・強奪高校野球・コラムへの案内は外す（アプリの中では使えない／別のアプリの宣伝になる）
@@ -149,10 +159,10 @@ replaceOnce('スマホは画像を長押しして保存できます。', '「画
 replaceOnce(`<a href="${SITE}/contact.html">お問い合わせ</a>\n        </nav>`,
   `<a href="${SITE}/contact.html">お問い合わせ</a>\n          <a href="#" id="app-licenses">ライセンス</a>\n        </nav>`, 'ライセンスへのリンクの差し込み位置');
 // アプリ専用の CSS と橋渡し（ゲーム本体のスクリプトより前に読ませる）
-replaceOnce('<link rel="stylesheet" href="css/style.css?', '<link rel="stylesheet" href="native/app.css">\n  <link rel="stylesheet" href="css/style.css?', 'style.css の読み込み');
+replaceOnce('<link rel="stylesheet" href="css/' + cssName + '?', '<link rel="stylesheet" href="native/app.css">\n  <link rel="stylesheet" href="css/' + cssName + '?', cssName + ' の読み込み');
 // （native/app.css を先に読むと、ゲームの CSS に上書きされるので、style.css の後ろに移す）
 html = html.replace(/\s*<link rel="stylesheet" href="native\/app\.css">/, '');
-html = html.replace(/(<link rel="stylesheet" href="css\/style\.css[^>]*>)/, '$1\n  <link rel="stylesheet" href="native/app.css">');
+html = html.replace(new RegExp('(<link rel="stylesheet" href="css/' + cssName.replace('.', '\\.') + '[^>]*>)'), '$1\n  <link rel="stylesheet" href="native/app.css">');
 replaceOnce('<script src="js/players-data.js', '<script src="native/ads-config.js"></script>\n<script src="native/licenses.js"></script>\n<script src="native/bridge.js"></script>\n<script src="js/players-data.js', 'bridge.js の差し込み位置');
 // viewport：拡大縮小を止める（ゲームなので）
 {
